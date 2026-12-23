@@ -125,8 +125,7 @@ class SmartPath(object):
         """
         Creates directory from root to deepest level
         """
-        if not os.path.exists(self.directory):
-            os.makedirs(self.directory)
+        os.makedirs(self.directory, exist_ok=True)
 
     def build_levels(self, level='', make_dir=False):
         """
@@ -154,8 +153,7 @@ class SmartPath(object):
                     break
 
         if make_dir:
-            if not os.path.exists(directory):
-                os.makedirs(directory)
+            os.makedirs(directory, exist_ok=True)
 
         return directory
 
@@ -478,8 +476,7 @@ class SmartTree(object):
         self.has_register = False
 
         if make_dir:
-            if not os.path.exists(self.root):
-                os.makedirs(self.root)
+            os.makedirs(self.root, exist_ok=True)
 
     def __getitem__(self, pattern):
         '''
@@ -1419,7 +1416,7 @@ def copy_tree(source,
 
     for root, dirs, files in os.walk(source):
         if not os.path.isdir(root):
-            os.makedirs(root)
+            os.makedirs(root, exist_ok=True)
 
         # all files found
         for file in files:
@@ -1445,7 +1442,7 @@ def copy_tree(source,
                 if do_writing:
 
                     if not os.path.isdir(dest_path):
-                        os.makedirs(dest_path)
+                        os.makedirs(dest_path, exist_ok=True)
 
                     # do it. with file metadata (copy2)
                     shutil.copy2(os.path.join(root, file), file2write)
