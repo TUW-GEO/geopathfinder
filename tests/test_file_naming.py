@@ -112,6 +112,44 @@ class TestSmartFilename(unittest.TestCase):
         self.assertEqual(smrtf['pflag'], 'D')
         self.assertEqual(smrtf['dtime_1'], '20180101130000')
 
+    def test_variable_length_final_field_without_extension(self):
+        fields_def = OrderedDict([('flag', {'len': 1}),
+                                  ('tail', {'len': 0})])
+
+        smrtf = SmartFilename.from_filename('M_abc', fields_def)
+
+        self.assertEqual(smrtf['flag'], 'M')
+        self.assertEqual(smrtf['tail'], 'abc')
+        self.assertEqual(str(smrtf), 'M_abc')
+
+        with_extension = SmartFilename.from_filename('M_abc.tif', fields_def)
+        self.assertEqual(with_extension['tail'], 'abc')
+        self.assertEqual(str(with_extension), 'M_abc.tif')
+
+    def test_variable_length_uses_field_delimiter(self):
+        fields_def = OrderedDict([('prefix', {'len': 0, 'delim': '-'}),
+                                  ('tail', {'len': 0})])
+
+        smrtf = SmartFilename.from_filename('abc-def', fields_def)
+
+        self.assertEqual(smrtf['prefix'], 'abc')
+        self.assertEqual(smrtf['tail'], 'def')
+
+    def test_from_filename_preserves_compact_mode(self):
+        fields_def = OrderedDict([('text', {'len': 0}),
+                                  ('empty', {'len': 0}),
+                                  ('number', {'len': 6, 'decoder': decode_int,
+                                              'encoder': encode_int})])
+
+        smrtf = SmartFilename.from_filename(
+            'fromfilename__0.tif', fields_def, compact=True, convert=True)
+
+        self.assertTrue(smrtf.compact)
+        self.assertEqual(smrtf['text'], 'fromfilename')
+        self.assertIsNone(smrtf['empty'])
+        self.assertEqual(smrtf['number'], 0)
+        self.assertEqual(str(smrtf), 'fromfilename__0.tif')
+
     def test_variable_length_fields(self):
         """
         Test if required delimiter for field with variable length is detected.
