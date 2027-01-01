@@ -255,6 +255,10 @@ class SmartFilename(object):
             Delimiter (default: '_')
         convert: bool, optional
             If true, decoding is applied to parts of the filename, where such an operation is available (default is False).
+        compact: bool, optional
+            If true, variable-length fields use their configured delimiters and
+            empty fields keep the compact representation. The returned
+            SmartFilename preserves this mode.
 
         Returns
         -------
@@ -262,8 +266,10 @@ class SmartFilename(object):
             Class representing a filename.
         """
 
-        # get extensions from filename
+        # Keep the extension separate so a variable-length field can end at
+        # the stem when the filename has no delimiter after it.
         ext = os.path.splitext(filename_str)[1]
+        stem = filename_str[:-len(ext)] if ext else filename_str
 
         fields = dict()
         pos = 0
@@ -290,8 +296,11 @@ class SmartFilename(object):
                         )
 
                 if length == 0:  # handle variable length
-                    end = filename_str.find(delimiter, start) if delimiter in filename_str[start:] \
-                        else filename_str.find('.', start)
+                    field_delimiter = delimiter if delim is None else delim
+                    if field_delimiter and field_delimiter in stem[start:]:
+                        end = stem.find(field_delimiter, start)
+                    else:
+                        end = len(stem)
                     length = end - start
                 # if length is not 0, i.e. an entry is available, then add the field. Otherwise skip it.
                 if length > 0:
@@ -312,7 +321,8 @@ class SmartFilename(object):
                        ext=ext,
                        convert=convert,
                        pad=pad,
-                       delimiter=delimiter)
+                       delimiter=delimiter,
+                       compact=compact)
         else:
             return cls(fields, ext=ext, convert=convert)
 
